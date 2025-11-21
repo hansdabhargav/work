@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login → Happy Birthday Slide</title>
+  <style>
+    :root{
+      --bg:#0f1724; /* deep blue */
+      --card:#0b1220;
+      --accent:#7c3aed; /* purple */
+      --glass: rgba(255,255,255,0.06);
+      --text:#e6eef8;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;color:var(--text);background:linear-gradient(180deg,#071026 0%, #0f1b2e 100%);}
+
+    /* stage that holds two slides side-by-side */
+    .stage{
+      width:100%;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;
+      padding:2rem;
+    }
+
+    .slider{
+      width:900px;max-width:100%;height:520px;border-radius:18px;overflow:hidden;position:relative;
+      box-shadow:0 20px 60px rgba(2,6,23,0.6);
+      display:flex;transform:translateX(0);transition:transform 850ms cubic-bezier(.2,.9,.2,1);
+      background:linear-gradient(135deg, rgba(124,58,237,0.12), rgba(2,6,23,0.2));
+      backdrop-filter: blur(6px);
+    }
+
+    /* Two panels: left = login, right = message */
+    .panel{width:100%;padding:48px 44px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+    /* login card */
+    .card{
+      width:100%;max-width:420px;background:var(--card);border-radius:12px;padding:28px;border:1px solid rgba(255,255,255,0.03);
+      box-shadow:0 10px 30px rgba(2,6,23,0.6);
+    }
+
+    h1{margin:0 0 14px;font-size:22px;letter-spacing:-0.2px}
+    p.lead{margin:0 0 22px;color:rgba(230,238,248,0.78)}
+
+    .field{display:flex;flex-direction:column;margin-bottom:14px}
+    label{font-size:13px;margin-bottom:6px;color:rgba(230,238,248,0.75)}
+    input[type="text"],input[type="password"]{
+      padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:var(--glass);color:var(--text);outline:none;font-size:15px
+    }
+    input::placeholder{color:rgba(230,238,248,0.45)}
+
+    .actions{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+    .btn{
+      background:linear-gradient(90deg,var(--accent),#5b21b6);border:none;color:white;padding:10px 16px;border-radius:10px;font-weight:600;cursor:pointer;box-shadow:0 8px 20px rgba(92,33,182,0.18);
+    }
+    .btn:active{transform:translateY(1px)}
+
+    .small{font-size:13px;color:rgba(230,238,248,0.6)}
+
+    /* right panel (birthday) */
+    .bday{
+      display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:40px;gap:18px;background:linear-gradient(135deg,#0b1220 0%, rgba(124,58,237,0.06) 100%);
+    }
+    .bday h2{font-size:48px;margin:0;line-height:1;color:#ffd166;text-shadow:0 4px 24px rgba(255,209,102,0.12)}
+    .bday p{margin:0;color:rgba(230,238,248,0.85);font-size:18px}
+
+    /* confetti dots (pure CSS animated) */
+    .confetti{position:absolute;inset:14px;pointer-events:none}
+    .confetti span{position:absolute;width:10px;height:14px;border-radius:3px;opacity:0;transform:translateY(-30vh) rotate(0deg);animation:fall linear infinite}
+    .confetti span:nth-child(1){left:12%;background:#ff6b6b;animation-duration:2500ms;animation-delay:200ms}
+    .confetti span:nth-child(2){left:28%;background:#ffd166;animation-duration:2000ms;animation-delay:400ms}
+    .confetti span:nth-child(3){left:40%;background:#6ee7b7;animation-duration:2600ms;animation-delay:600ms}
+    .confetti span:nth-child(4){left:55%;background:#60a5fa;animation-duration:2200ms;animation-delay:100ms}
+    .confetti span:nth-child(5){left:70%;background:#a78bfa;animation-duration:2700ms;animation-delay:500ms}
+    .confetti span:nth-child(6){left:85%;background:#fb7185;animation-duration:2400ms;animation-delay:300ms}
+
+    @keyframes fall{
+      0%{opacity:1;transform:translateY(-30vh) rotate(0deg)}
+      100%{opacity:1;transform:translateY(60vh) rotate(540deg)}
+    }
+
+    /* slide the panels left to show the birthday panel */
+    .slider.show-bday{transform:translateX(0);}
+
+    /* small responsive tweaks */
+    @media (max-width:560px){
+      .slider{height:640px;flex-direction:column}
+      .panel{padding:28px}
+      .slider.show-bday{transform:translateY(-100%);transform-origin:center}
+    }
+
+    /* subtle input focus */
+    input:focus{box-shadow:0 6px 20px rgba(124,58,237,0.06);border-color:rgba(124,58,237,0.55)}
+
+    .notice{font-size:13px;color:#ffb4b4;margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="slider" id="slider" role="region" aria-label="Login and message slides">
+
+      <!-- Slide 1: Login -->
+      <section class="panel" aria-hidden="false">
+        <div class="card" role="form" aria-labelledby="loginTitle">
+          <h1 id="loginTitle">Sign in</h1>
+          <p class="lead">Enter your username and password then click Login.</p>
+
+          <div class="field">
+            <label for="username">Username</label>
+            <input id="username" type="text" placeholder="Your username" autocomplete="username">
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px">
+            <div class="small">Need an account? <strong style="color:var(--accent)">Contact admin</strong></div>
+            <button class="btn" id="loginBtn" type="button">Login</button>
+          </div>
+          <div id="notice" class="notice" aria-live="polite" style="display:none"></div>
+        </div>
+      </section>
+
+      <!-- Slide 2: Happy Birthday -->
+      <section class="panel bday" aria-hidden="true">
+        <div style="max-width:520px">
+          <div class="confetti" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <h2>Happy Birthday!</h2>
+          <p>Wishing you a wonderful day filled with joy and surprises 🎉</p>
+          <p style="margin-top:18px"><em id="whoLine" style="color:rgba(230,238,248,0.7)"></em></p>
+          <div style="margin-top:20px">
+            <button class="btn" id="backBtn" type="button">Back</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    const loginBtn = document.getElementById('loginBtn');
+    const backBtn  = document.getElementById('backBtn');
+    const slider   = document.getElementById('slider');
+    const notice   = document.getElementById('notice');
+    const whoLine  = document.getElementById('whoLine');
+
+    function showError(msg){ notice.style.display='block'; notice.textContent = msg; setTimeout(()=>{notice.style.display='none'},3500); }
+
+    loginBtn.addEventListener('click', ()=>{
+      const user = document.getElementById('username').value.trim();
+      const pass = document.getElementById('password').value.trim();
+
+      if(!user || !pass){ showError('Please enter both username and password.'); return; }
+
+      if(!(user === 'bhargav@321' && pass === '0987654')){
+        showError('Incorrect username or password.');
+        return;
+      }
+
+      whoLine.textContent = user ? `For: ${user}` : '';
+
+      slider.classList.add('show-bday');
+      const panels = slider.querySelectorAll('.panel');
+      panels[0].style.display = 'none';
+      panels[1].style.display = 'flex';
+
+      setTimeout(()=>{ backBtn.focus(); }, 300);
+    });
+
+    backBtn.addEventListener('click', ()=>{
+      slider.classList.remove('show-bday');
+      const panels = slider.querySelectorAll('.panel');
+      panels[1].style.display = 'none';
+      panels[0].style.display = 'flex';
+      document.getElementById('username').focus();
+    });('click', ()=>{
+      slider.classList.remove('show-bday');
+      const panels = slider.querySelectorAll('.panel');
+      panels[0].setAttribute('aria-hidden','false');
+      panels[1].setAttribute('aria-hidden','true');
+      document.getElementById('username').focus();
+    });
+
+    // allow Enter key to submit from inputs
+    document.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter') loginBtn.click();
+      });
+    });
+  </script>
+</body>
+</html>
